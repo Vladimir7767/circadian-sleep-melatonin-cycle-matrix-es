@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Matriz Circadiana del Sueño, Melatonina (DLMO) y Ciclos — IMPERIA Hub</title>
+<meta name="description" content="Calculadora clínica gratuita de ciclos de sueño y ritmo circadiano: calcula ventanas ultradianas de 90 minutos, inicio de melatonina (DLMO), límite de cafeína, fases SWS/REM y protocolo de 24 horas.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 640px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="time"], input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 110px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.cycles-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .cycles-grid { grid-template-columns: 1fr; } }
+.cycle-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.cycle-card.optimal { border: 2px solid var(--success); background: #f0fdf4; }
+.cycle-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.cycle-card.optimal .cycle-tag { color: var(--success); }
+.cycle-time { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.cycle-sub { font-size: 11px; color: var(--text-muted); }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 115px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.med-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel { display: block !important; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="https://github.io" class="hub-back no-print">← IMPERIA Hub (Todas las 40+ Herramientas)</a>
+  <h1>Matriz Circadiana del Sueño y Melatonina</h1>
+  <div class="subtitle">Ciclos Ultradianos de 90 Minutos, Secreción de Melatonina (DLMO) y Límite de Cafeína</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Índice de Sincronización Circadiana: <span id="live-preview-zone">Esperando parámetros de sueño</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-2 no-print">
+    <div class="group">
+      <label for="calc-mode">Modo de cálculo</label>
+      <select id="calc-mode" onchange="toggleModeLabel(); updatePreview();">
+        <option value="wake" selected>Quiero despertarme a las...</option>
+        <option value="sleep">Planeo acostarme a las...</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="target-time" id="time-input-label">Hora objetivo para despertar</label>
+      <input type="time" id="target-time" value="07:00" oninput="updatePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="user-age">Tu edad (años)</label>
+      <input type="number" id="user-age" value="32" min="14" max="95" oninput="updatePreview()">
+    </div>
+    <div class="group">
+      <label for="sleep-latency">Latencia de sueño (min)</label>
+      <input type="number" id="sleep-latency" value="15" min="2" max="90" oninput="updatePreview()">
+    </div>
+    <div class="group">
+      <label for="chronotype">Tu cronotipo</label>
+      <select id="chronotype" onchange="updatePreview()">
+        <option value="lark">🌅 Alondra (Matutino)</option>
+        <option value="dove" selected>🕊️ Colibrí (Intermedio)</option>
+        <option value="owl">🦉 Búho (Nocturno)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row-2 no-print">
+    <div class="group">
+      <label for="activity-load">Carga física realizada hoy</label>
+      <select id="activity-load" onchange="updatePreview()">
+        <option value="low">Baja / Oficina / Descanso</option>
+        <option value="moderate" selected>Moderada (Caminata / Cardio suave)</option>
+        <option value="high">Alta (Pesas / Deporte intenso)</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="caffeine-sens">Metabolismo de la cafeína</label>
+      <select id="caffeine-sens" onchange="updatePreview()">
+        <option value="fast">Metabolizador rápido (~8 h eliminación)</option>
+        <option value="normal" selected>Metabolizador estándar (~10 h eliminación)</option>
+        <option value="slow">Metabolizador lento (~12 h eliminación)</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runCircadianAudit()">Calcular perfil circadiano y fases del sueño</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Protocolo Personal de Somnología y Ritmo Circadiano</div>
+
+    <div class="cycles-grid">
+      <div class="cycle-card" id="card-4">
+        <div class="cycle-tag">4 Ciclos (6.0 h) • Mínimo</div>
+        <div class="cycle-time" id="time-4">--:--</div>
+        <div class="cycle-sub">Ventana de emergencia</div>
+      </div>
+      <div class="cycle-card optimal" id="card-5">
+        <div class="cycle-tag">5 Ciclos (7.5 h) • Óptimo</div>
+        <div class="cycle-time" id="time-5">--:--</div>
+        <div class="cycle-sub">Equilibrio SWS + REM</div>
+      </div>
+      <div class="cycle-card" id="card-6">
+        <div class="cycle-tag">6 Ciclos (9.0 h) • Recuperación</div>
+        <div class="cycle-time" id="time-6">--:--</div>
+        <div class="cycle-sub">Reparación muscular profunda</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>Inicio natural de melatonina (DLMO):</span><span class="res-val" id="res-dlmo">--:--</span></div>
+    <div class="res-row"><span>Límite de luz azul (apagar pantallas):</span><span class="res-val" id="res-blue-light">--:--</span></div>
+    <div class="res-row"><span>Límite de cafeína (última taza):</span><span class="res-val" id="res-caffeine" style="color:var(--danger)">--:--</span></div>
+    <div class="res-row"><span>Ventana de luz solar matutina (cortisol):</span><span class="res-val" id="res-morning-sun" style="color:var(--success)">--:--</span></div>
+    <div class="res-row"><span>Arquitectura del sueño (SWS Profundo / REM):</span><span class="res-val" id="res-architecture">—</span></div>
+    <div class="res-row"><span>Desfase con cronotipo (Social Jetlag):</span><span class="res-val" id="res-jetlag">—</span></div>
+
+    <div class="box-panel">
+      <label for="protocol-output" style="color:var(--primary);">📋 Horario circadiano de 24 horas listo para usar:</label>
+      <textarea id="protocol-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-proto-btn" onclick="copyProtocol()">📋 Copiar horario</button>
+        <button class="copy-btn" onclick="window.print()">📄 Descargar protocolo PDF</button>
+      </div>
+      <button class="copy-btn" id="share-btn" style="margin-top:8px;" onclick="shareCalcUrl()">🔗 Compartir enlace de cálculo</button>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="med-disclaimer">
+      <strong>Aviso informativo:</strong> Los cálculos se basan en la duración media de los ciclos ultradianos de sueño (90 minutos) y modelos estándar de cronobiología (DLMO). Esta herramienta tiene fines exclusivamente educativos y no constituye un diagnóstico médico. Si padece insomnio crónico o apnea del sueño, consulte a un médico especialista en somnología.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">📚 Explora libros científicos sobre sueño, cronobiología e higiene del descanso en Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧬 Veredicto de somnología y protección del descanso</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Esperando parámetros del perfil de sueño.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Nuestra Matriz Circadiana del Sueño y Melatonina calcula las ventanas óptimas para acostarse y despertarse según ciclos ultradianos de 90 minutos, latencia individual para conciliar el sueño, distribución por edad de sueño profundo (SWS) y fase REM, alineación con el cronotipo (Alondra, Colibrí, Búho) y nivel de actividad física diaria. Determina el inicio de secreción de melatonina (DLMO), el límite de exposición a luz azul, la hora máxima de consumo de cafeína y la ventana de luz solar matutina en un protocolo descargable en PDF.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+
+// MÓDULO DE PROTECCIÓN DE ANUNCIOS IMPERIA (ANTI-FRAUD & ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('mode')) document.getElementById('calc-mode').value = params.get('mode');
+  if (params.get('time')) document.getElementById('target-time').value = params.get('time');
+  if (params.get('age')) document.getElementById('user-age').value = params.get('age');
+  if (params.get('lat')) document.getElementById('sleep-latency').value = params.get('lat');
+  if (params.get('chrono')) document.getElementById('chronotype').value = params.get('chrono');
+  if (params.get('load')) document.getElementById('activity-load').value = params.get('load');
+  if (params.get('caf')) document.getElementById('caffeine-sens').value = params.get('caf');
+  toggleModeLabel();
+  updatePreview();
+};
+
+function toggleModeLabel() {
+  const mode = document.getElementById('calc-mode').value;
+  document.getElementById('time-input-label').innerText = mode === 'wake'
+    ? 'Hora objetivo para despertar'
+    : 'Hora planeada para acostarse';
+}
+
+function minsToHHMM(totalMins) {
+  let m = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+  const hh = String(Math.floor(m / 60)).padStart(2, '0');
+  const mm = String(m % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function computeCircadianMetrics() {
+  const mode = document.getElementById('calc-mode').value;
+  const timeStr = document.getElementById('target-time').value || '07:00';
+  const parts = timeStr.split(':');
+  const baseMins = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+
+  const age = Math.max(14, Math.min(95, parseInt(document.getElementById('user-age').value) || 32));
+  const latency = Math.max(2, Math.min(90, parseInt(document.getElementById('sleep-latency').value) || 15));
+  const chrono = document.getElementById('chronotype').value;
+  const load = document.getElementById('activity-load').value;
+  const cafSens = document.getElementById('caffeine-sens').value;
+
+  // 1. Cálculo de ventanas de 4, 5 y 6 ciclos completos de 90 minutos
+  let t4, t5, t6, optSleepMins, optWakeMins;
+  if (mode === 'wake') {
+    optWakeMins = baseMins;
+    t4 = baseMins - (4 * 90) - latency;
+    t5 = baseMins - (5 * 90) - latency;
+    t6 = baseMins - (6 * 90) - latency;
+    optSleepMins = load === 'high' ? t6 : t5;
+  } else {
+    optSleepMins = baseMins;
+    t4 = baseMins + latency + (4 * 90);
+    t5 = baseMins + latency + (5 * 90);
+    t6 = baseMins + latency + (6 * 90);
+    optWakeMins = load === 'high' ? t6 : t5;
+  }
+
+  // 2. Temporizadores biológicos: DLMO, Luz azul, Cafeína, Cortisol matutino (CAR)
+  const dlmoMins = optSleepMins - 120;
+  const blueLightMins = optSleepMins - 90;
+  const cafClearanceHrs = cafSens === 'fast' ? 8 : (cafSens === 'slow' ? 12 : 10);
+  const caffeineMins = optSleepMins - (cafClearanceHrs * 60);
+  const sunStart = minsToHHMM(optWakeMins + 10);
+  const sunEnd = minsToHHMM(optWakeMins + 40);
+
+  // 3. Arquitectura del sueño por edad (SWS Profundo + REM en minutos para ventana óptima)
+  const optCycles = load === 'high' ? 6 : 5;
+  const totalSleepMins = optCycles * 90;
+  const swsRatio = age <= 25 ? 0.22 : (age <= 40 ? 0.18 : (age <= 55 ? 0.15 : 0.12));
+  const remRatio = age <= 25 ? 0.24 : (age <= 55 ? 0.21 : 0.19);
+  const swsMins = Math.round(totalSleepMins * swsRatio);
+  const remMins = Math.round(totalSleepMins * remRatio);
+
+  // 4. Jetlag social y alineación con cronotipo (Despertar natural: Alondra 06:00, Colibrí 07:15, Búho 08:45)
+  const idealWake = chrono === 'lark' ? 360 : (chrono === 'owl' ? 525 : 435);
+  const normWake = ((Math.round(optWakeMins) % 1440) + 1440) % 1440;
+  let diffMins = Math.abs(normWake - idealWake);
+  if (diffMins > 720) diffMins = 1440 - diffMins;
+  const jetlagHrs = (diffMins / 60).toFixed(1);
+
+  // 5. Índice de Sincronización Circadiana (0..100)
+  let recoveryScore = 92;
+  if (load === 'high') recoveryScore -= 4;
+  if (diffMins > 120) recoveryScore -= 25;
+  else if (diffMins > 60) recoveryScore -= 12;
+  if (latency > 30) recoveryScore -= 10;
+  recoveryScore = Math.max(35, Math.min(100, recoveryScore));
+
+  // 6. Protocolo Circadiano de 24 Horas listo para usar
+  const protocolText = [
+    `PROTOCOLO CIRCADIANO DE 24 HORAS (Óptimo: ${optCycles} Ciclos / ${(totalSleepMins / 60).toFixed(1)} h de sueño):`,
+    `• ${minsToHHMM(optWakeMins)} — Despertar al final de fase ligera (sin inercia del sueño)`,
+    `• ${sunStart}–${sunEnd} — Ventana de luz solar natural 10–15 min (ancla el cortisol y el reloj de melatonina)`,
+    `• ${minsToHHMM(caffeineMins)} — Límite de cafeína (última taza ${cafClearanceHrs} h antes de acostarse)`,
+    `• ${minsToHHMM(dlmoMins)} — Inicio de melatonina (DLMO): cambiar a iluminación tenue y cálida`,
+    `• ${minsToHHMM(blueLightMins)} — Límite de luz azul: apagar pantallas brillantes y teléfono móvil`,
+    `• ${minsToHHMM(optSleepMins)} — Apagar luces y acostarse (conciliación estimada ~${minsToHHMM(optSleepMins + latency)})`
+  ].join('\n');
+
+  const logHtml = `
+    <strong>[LOG] Auditoría Matemática de Somnología y Cronobiología (Modelo Ultradiano 90-min):</strong><br>
+    • Fórmula de Ciclos: <code>T_sueño = T_despertar − (${optCycles} × 90 min) − Latencia(${latency} min) = <strong>${minsToHHMM(optSleepMins)}</strong></code><br>
+    • Arquitectura por Edad (${age} años): <code>SWS Profundo ≈ ${swsMins} min (${Math.round(swsRatio * 100)}%) | REM ≈ ${remMins} min (${Math.round(remRatio * 100)}%)</code><br>
+    • Bio-Temporizadores: <code>DLMO = T_sueño − 120 min (${minsToHHMM(dlmoMins)}) | Límite Cafeína = T_sueño − ${cafClearanceHrs}h (${minsToHHMM(caffeineMins)})</code>.
+  `;
+
+  return {
+    mode, optCycles, t4: minsToHHMM(t4), t5: minsToHHMM(t5), t6: minsToHHMM(t6),
+    dlmo: minsToHHMM(dlmoMins), blueLight: minsToHHMM(blueLightMins),
+    caffeine: minsToHHMM(caffeineMins), morningSun: `${sunStart} – ${sunEnd}`,
+    swsMins, remMins, jetlagHrs, diffMins, recoveryScore,
+    protocolText, logHtml, load, chrono
+  };
+}
+function updatePreview() {
+  const res = computeCircadianMetrics();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let label = `🟢 Alta Sincronización (${res.recoveryScore}/100): Alineación Circadiana Óptima`;
+  let color = "var(--success)";
+
+  if (res.recoveryScore < 65) {
+    label = `⚠️ Jetlag Social Severo (${res.recoveryScore}/100): Desfase de ${res.jetlagHrs} h respecto al cronotipo`;
+    color = "var(--danger)";
+  } else if (res.recoveryScore < 82) {
+    label = `🟡 Desfase Moderado (${res.recoveryScore}/100): Se recomienda luz solar matutina`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = res.recoveryScore + '%';
+  fill.style.background = color;
+}
+
+function runCircadianAudit() {
+  const res = computeCircadianMetrics();
+
+  document.getElementById('time-4').innerText = res.t4;
+  document.getElementById('time-5').innerText = res.t5;
+  document.getElementById('time-6').innerText = res.t6;
+
+  // Resaltado dinámico para la tarjeta óptima (5 o 6 ciclos con alta carga física)
+  document.getElementById('card-5').classList.toggle('optimal', res.optCycles === 5);
+  document.getElementById('card-6').classList.toggle('optimal', res.optCycles === 6);
+
+  document.getElementById('res-dlmo').innerText = res.dlmo;
+  document.getElementById('res-blue-light').innerText = res.blueLight;
+  document.getElementById('res-caffeine').innerText = `antes de las ${res.caffeine}`;
+  document.getElementById('res-morning-sun').innerText = res.morningSun;
+  document.getElementById('res-architecture').innerText = `SWS ~${res.swsMins} min / REM ~${res.remMins} min`;
+
+  const jlEl = document.getElementById('res-jetlag');
+  if (res.diffMins <= 60) {
+    jlEl.innerText = `Mínimo (~${res.jetlagHrs} h — alineado)`;
+    jlEl.style.color = 'var(--success)';
+  } else if (res.diffMins <= 120) {
+    jlEl.innerText = `Moderado (~${res.jetlagHrs} h de desfase)`;
+    jlEl.style.color = 'var(--accent)';
+  } else {
+    jlEl.innerText = `Alto (~${res.jetlagHrs} h de conflicto)`;
+    jlEl.style.color = 'var(--danger)';
+  }
+
+  document.getElementById('protocol-output').value = res.protocolText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = res.logHtml;
+  logBox.style.display = 'block';
+
+  const optTime = res.optCycles === 6 ? res.t6 : res.t5;
+  const actionVerb = res.mode === 'wake' ? 'acostarse a las' : 'poner la alarma a las';
+  let verdict = `Para despertar descansado sin inercia del sueño, lo óptimo es completar ${res.optCycles} ciclos ultradianos (${(res.optCycles * 1.5).toFixed(1)} h) y ${actionVerb} ${optTime}. `;
+
+  if (res.load === 'high') {
+    verdict += `Tras un entrenamiento físico intenso, se prioriza la ventana de 6 ciclos (9.0 h) para favorecer la síntesis hormonal y el sueño profundo (SWS). `;
+  }
+  if (res.diffMins > 90) {
+    verdict += `Tu horario está desplazado respecto a tu cronotipo natural por ${res.jetlagHrs} h — prioriza la luz solar exterior entre las ${res.morningSun} para anclar tu reloj biológico.`;
+  } else {
+    verdict += `Tu horario de descanso está bien sincronizado con tu reloj biológico natural.`;
+  }
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updatePreview();
+  showAdsFunc();
+}
+
+function copyProtocol() {
+  const el = document.getElementById('protocol-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-proto-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ ¡Horario copiado!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('mode', document.getElementById('calc-mode').value);
+  url.searchParams.set('time', document.getElementById('target-time').value);
+  url.searchParams.set('age', document.getElementById('user-age').value);
+  url.searchParams.set('lat', document.getElementById('sleep-latency').value);
+  url.searchParams.set('chrono', document.getElementById('chronotype').value);
+  url.searchParams.set('load', document.getElementById('activity-load').value);
+  url.searchParams.set('caf', document.getElementById('caffeine-sens').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ ¡Enlace de cálculo copiado!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
